@@ -1,4 +1,4 @@
-# DuctTape
+# ducttape-smartcar
 
 一个基于 **ESP32-C3** 的智能小车项目。手机连接小车发出的 Wi-Fi 热点后，通过浏览器里的网页控制台即可遥控小车、切换三档速度、播放旋律、切换 OLED 表情，以及自动走正方形。
 
@@ -13,6 +13,22 @@
 - **OLED 表情**：SSD1306 128×64 显示正常、开心、委屈、左看、右看，带自动眨眼动画
 - **图片显示**：OLED 上显示内置的「豪」字位图
 - **网页控制台**：手机/电脑浏览器直接操作，无需安装 App
+
+## 硬件设计（PCB / 原理图）
+
+完整的原理图、PCB 布局、器件清单与引脚映射在 [`hardware/`](hardware/) 目录：
+
+| 文件 | 说明 |
+| --- | --- |
+| [`hardware/README.md`](hardware/README.md) | 硬件设计总览、引脚映射与接线说明 |
+| [`hardware/schematic_P1.svg`](hardware/schematic_P1.svg) | 原理图（嘉立创 EDA P1，15 个器件） |
+| [`hardware/pcb_layout.svg`](hardware/pcb_layout.svg) / [`pcb_top.png`](hardware/pcb_top.png) | PCB 布局图 / 顶层装配预览 |
+| [`hardware/PARTS_AND_PINS.md`](hardware/PARTS_AND_PINS.md) | 器件库身份、逐脚网络、布局坐标 |
+| [`hardware/DESIGN_BRIEF.md`](hardware/DESIGN_BRIEF.md) | 设计需求、决策与迭代记录 |
+
+- 板框 **85×65mm**，2 层板，双面 GND 铺铜，四角 M3 安装孔，官方 DRC passed
+- 主控 ESP32-C3 Super Mini；TB6612FNG 模块座（两排 1×8 排母）；0.96" I²C OLED 座；无源蜂鸣器
+- 电机输出：板左右边缘各一个 **1×2 排母座**（J5 电机 A / J6 电机 B），杜邦线直接插接
 
 ## 硬件与引脚
 
