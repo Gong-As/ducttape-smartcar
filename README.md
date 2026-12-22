@@ -1,98 +1,102 @@
 # ducttape-smartcar
 
-一个基于 **ESP32-C3** 的智能小车项目。手机连接小车发出的 Wi-Fi 热点后，通过浏览器里的网页控制台即可遥控小车、切换三档速度、播放旋律、切换 OLED 表情，以及自动走正方形。
+> An ESP32-C3-based smart car controlled entirely from a browser — no app required. Features PWM motor control, OLED expressions, buzzer melodies, an autonomous square-path routine, and a custom 2-layer PCB.
 
-> 说明：网页控制台通过 ESP32 的 SoftAP + WebServer 实现（连接热点后在浏览器访问 `http://192.168.4.1`），并非传统 BLE 蓝牙协议。
+[中文文档](README_CN.md) · [Hardware docs](hardware/README.md)
 
-## 功能
+An ESP32-C3 smart car project. Connect your phone to the car's Wi-Fi hotspot, then drive it, switch between three speed levels, play melodies, change OLED expressions, and run an automatic square-path routine — all from a web console in the browser.
 
-- **运动控制**：前进、后退、左转、右转、停止（按住前进/后退/转向，松开停止）
-- **三档调速**：慢速 `80`、中速 `150`、高速 `255`（PWM 占空比）
-- **声音播放**：蜂鸣器播放《超级马里奥》和 TAKEDISKRUSH 旋律
-- **自动特技**：一键自动走正方形（前进 1 秒 → 右转 2 秒，循环四次）
-- **OLED 表情**：SSD1306 128×64 显示正常、开心、委屈、左看、右看，带自动眨眼动画
-- **图片显示**：OLED 上显示内置的「豪」字位图
-- **网页控制台**：手机/电脑浏览器直接操作，无需安装 App
+> The web console is implemented with the ESP32's SoftAP + WebServer (connect to the hotspot and open `http://192.168.4.1`); it is **not** a traditional BLE Bluetooth link.
 
-## 硬件设计（PCB / 原理图）
+## Features
 
-完整的原理图、PCB 布局、器件清单与引脚映射在 [`hardware/`](hardware/) 目录：
+- **Motion control**: forward, backward, left, right, stop (hold to move, release to stop)
+- **Three speed levels**: slow `80`, medium `150`, fast `255` (PWM duty cycle)
+- **Sound**: buzzer plays the Super Mario theme and TAKEDISKRUSH melodies
+- **Automatic stunt**: one-tap square path (forward 1 s → right turn 2 s, repeated four times)
+- **OLED expressions**: SSD1306 128×64 shows neutral, happy, upset, look-left, look-right, with automatic blinking animation
+- **Image display**: a built-in bitmap of the character "豪" on the OLED
+- **Web console**: control from any phone or PC browser — no app to install
 
-| 文件 | 说明 |
+## Hardware design (PCB / schematic)
+
+Full schematic, PCB layout, bill of materials and pin mapping in [`hardware/`](hardware/):
+
+| File | Description |
 | --- | --- |
-| [`hardware/README.md`](hardware/README.md) | 硬件设计总览、引脚映射与接线说明 |
-| [`hardware/schematic_P1.svg`](hardware/schematic_P1.svg) | 原理图（嘉立创 EDA P1，15 个器件） |
-| [`hardware/pcb_layout.svg`](hardware/pcb_layout.svg) / [`pcb_top.png`](hardware/pcb_top.png) | PCB 布局图 / 顶层装配预览 |
-| [`hardware/PARTS_AND_PINS.md`](hardware/PARTS_AND_PINS.md) | 器件库身份、逐脚网络、布局坐标 |
-| [`hardware/DESIGN_BRIEF.md`](hardware/DESIGN_BRIEF.md) | 设计需求、决策与迭代记录 |
+| [`hardware/README.md`](hardware/README.md) | Hardware overview, pin mapping, wiring guide |
+| [`hardware/schematic_P1.svg`](hardware/schematic_P1.svg) | Schematic (JLC EDA P1, 15 components) |
+| [`hardware/pcb_layout.svg`](hardware/pcb_layout.svg) / [`pcb_top.png`](hardware/pcb_top.png) | PCB layout / top assembly preview |
+| [`hardware/PARTS_AND_PINS.md`](hardware/PARTS_AND_PINS.md) | Component identities, per-pin nets, layout coordinates |
+| [`hardware/DESIGN_BRIEF.md`](hardware/DESIGN_BRIEF.md) | Design requirements, decisions and iteration log |
 
-- 板框 **85×65mm**，2 层板，双面 GND 铺铜，四角 M3 安装孔，官方 DRC passed
-- 主控 ESP32-C3 Super Mini；TB6612FNG 模块座（两排 1×8 排母）；0.96" I²C OLED 座；无源蜂鸣器
-- 电机输出：板左右边缘各一个 **1×2 排母座**（J5 电机 A / J6 电机 B），杜邦线直接插接
+- Board outline **85 × 65 mm**, 2 layers, double-sided GND pour, four M3 mounting holes, official DRC passed
+- Controller: ESP32-C3 Super Mini; TB6612FNG socket (two 1×8 headers); 0.96" I²C OLED socket; passive buzzer
+- Motor outputs: one **1×2 header** on each board edge (J5 motor A / J6 motor B) for direct Dupont-wire connection
 
-## 硬件与引脚
+## Hardware and pins
 
-| 功能 | GPIO |
+| Function | GPIO |
 | --- | --- |
 | OLED SDA | 4 |
 | OLED SCL | 5 |
-| 电机待机 STBY | 10 |
-| 电机 A：IN1 / IN2 / PWM | 0 / 1 / 2 |
-| 电机 B：IN1 / IN2 / PWM | 3 / 6 / 7 |
-| 蜂鸣器 | 20 |
+| Motor standby STBY | 10 |
+| Motor A: IN1 / IN2 / PWM | 0 / 1 / 2 |
+| Motor B: IN1 / IN2 / PWM | 3 / 6 / 7 |
+| Buzzer | 20 |
 
-- 开发板：`esp32-c3-devkitm-1`
-- 显示屏：SSD1306 128×64 I²C（地址 `0x3C`）
-- 电机驱动：双 H 桥（带 STBY 引脚，例如 TB6612FNG）
+- Dev board: `esp32-c3-devkitm-1`
+- Display: SSD1306 128×64 I²C (address `0x3C`)
+- Motor driver: dual H-bridge with STBY pin (e.g. TB6612FNG)
 
-## 编译与烧录
+## Build and flash
 
-项目使用 [PlatformIO](https://platformio.org/)：
+The project uses [PlatformIO](https://platformio.org/):
 
 ```bash
-# 在 VS Code 中安装 PlatformIO IDE 插件后打开本目录
-pio run -e esp32-c3-devkitm-1          # 编译
-pio run -e esp32-c3-devkitm-1 -t upload # 烧录
-pio device monitor                      # 打开串口监视器，波特率 115200
+# Install the PlatformIO IDE extension in VS Code, then open this folder
+pio run -e esp32-c3-devkitm-1          # build
+pio run -e esp32-c3-devkitm-1 -t upload # flash
+pio device monitor                      # serial monitor, 115200
 ```
 
-依赖库（`platformio.ini` 中已声明）：
+Libraries (declared in `platformio.ini`):
 
 - `adafruit/Adafruit SSD1306@^2.5.7`
 - `adafruit/Adafruit GFX Library@^1.11.9`
 
-> 默认烧录端口为 `COM3`，可按实际情况修改 `platformio.ini` 中的 `upload_port`。
+> Default upload port is `COM3`; adjust `upload_port` in `platformio.ini` as needed.
 
-## 使用方法
+## Usage
 
-1. 上电后，ESP32-C3 会创建名为 `DuctTape` 的 Wi-Fi 热点，密码为 `12345678`。
-2. 手机或电脑连接该热点。
-3. 浏览器打开 `http://192.168.4.1`（若被占用，请以串口监视器打印的 IP 为准）。
-4. 在网页上点击方向键控制小车，或使用音乐、特技、速度、表情等按钮。
+1. On power-up, the ESP32-C3 creates a Wi-Fi hotspot named `DuctTape`, password `12345678`.
+2. Connect your phone or PC to the hotspot.
+3. Open `http://192.168.4.1` in a browser (if occupied, use the IP printed on the serial monitor).
+4. Use the on-screen arrow buttons to drive, or the music / stunt / speed / expression buttons.
 
-网页指令通过 `GET /cmd?action=<指令>` 发送：
+Web commands are sent via `GET /cmd?action=<command>`:
 
-| 指令 | 作用 |
+| Command | Action |
 | --- | --- |
-| `F` / `B` / `L` / `R` / `S` | 前进 / 后退 / 左转 / 右转 / 停止 |
-| `S1` / `S2` / `S3` | 慢速 / 中速 / 高速 |
-| `M1` / `M2` | 播放超级马里奥 / TAKEDISKRUSH |
-| `T1` | 自动走正方形 |
-| `E0` ~ `E4` | 正常 / 开心 / 委屈 / 左看 / 右看 |
-| `H` | 显示「豪」字图片 |
+| `F` / `B` / `L` / `R` / `S` | Forward / backward / left / right / stop |
+| `S1` / `S2` / `S3` | Slow / medium / fast |
+| `M1` / `M2` | Play Super Mario / TAKEDISKRUSH |
+| `T1` | Automatic square path |
+| `E0` ~ `E4` | Neutral / happy / upset / look-left / look-right |
+| `H` | Show the "豪" bitmap |
 
-## 项目结构
+## Project structure
 
 ```
-├── platformio.ini     # PlatformIO 配置与依赖
+├── platformio.ini     # PlatformIO config and dependencies
 ├── src/
-│   ├── main.cpp       # 主程序：电机、OLED、蜂鸣器、WebServer
-│   └── pic.h          # OLED 位图数据
-├── include/           # 头文件目录
-├── lib/               # 本地库目录
-└── test/              # 测试目录
+│   ├── main.cpp       # Main firmware: motors, OLED, buzzer, WebServer
+│   └── pic.h          # OLED bitmap data
+├── include/           # Header directory
+├── lib/               # Local libraries
+└── test/              # Test directory
 ```
 
-## 许可证
+## License
 
-MIT License，详见 [LICENSE](LICENSE)。
+MIT License — see [LICENSE](LICENSE).
